@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           mkdir extracted
-          unzip -q funtime-forge-mimic-v27.zip -d extracted
+          unzip -q funtime-forge-mimic-v34.zip -d extracted
           test -d extracted/src/main/java
           rm -rf mdk/src
           cp -a extracted/src mdk/src
