@@ -34,11 +34,11 @@ jobs:
         shell: bash
         run: |
           mkdir extracted
-          unzip -q funtime-forge-mimic-v44.zip -d extracted
+          unzip -q funtime-forge-mimic-v49.zip -d extracted
           test -d extracted/src/main/java
           rm -rf mdk/src
           cp -a extracted/src mdk/src
-          echo "Funtime Animatron v44 sources copied into Forge MDK."
+          echo "Funtime Animatron v49 sources copied into Forge MDK."
           test -f mdk/build.gradle
 
       - name: Build mod
@@ -51,7 +51,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Funtime-Animatron-v44-JAR
+          name: Funtime-Animatron-v49-JAR
           path: |
             mdk/build/libs/*.jar
             !mdk/build/libs/*-sources.jar
