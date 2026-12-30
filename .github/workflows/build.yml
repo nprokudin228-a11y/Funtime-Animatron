@@ -48,10 +48,26 @@ jobs:
               "float up = i == 0 ? a : b, lift = i == 0 ? liftA : liftB;",
               "float up = i == 0 ? climbA : climbB, lift = i == 0 ? liftA : liftB;"
           )
+          s = s.replace(
+              "thighL = Mth.lerp(c, thighL, -20.0F - 75.0F * b);",
+              "thighL = Mth.lerp(c, thighL, -20.0F - 75.0F * climbB);"
+          )
+          s = s.replace(
+              "thighR = Mth.lerp(c, thighR, -20.0F - 75.0F * a);",
+              "thighR = Mth.lerp(c, thighR, -20.0F - 75.0F * climbA);"
+          )
+          s = s.replace(
+              "kneeL = Mth.lerp(c, kneeL, 20.0F + 95.0F * b + 20.0F * liftB);",
+              "kneeL = Mth.lerp(c, kneeL, 20.0F + 95.0F * climbB + 20.0F * liftB);"
+          )
+          s = s.replace(
+              "kneeR = Mth.lerp(c, kneeR, 20.0F + 95.0F * a + 20.0F * liftA);",
+              "kneeR = Mth.lerp(c, kneeR, 20.0F + 95.0F * climbA + 20.0F * liftA);"
+          )
           if "float climbA = climbStroke(cycle)" not in s:
               raise SystemExit("Expected climb animation declarations were not found.")
           p.write_text(s)
-          print("Fixed duplicate local variable names in FunTimeRenderer.java")
+          print("Fixed climb animation variable references in FunTimeRenderer.java")
           PY
           rm -rf mdk/src
           cp -a extracted/src mdk/src
