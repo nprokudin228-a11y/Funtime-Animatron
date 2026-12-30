@@ -24,7 +24,7 @@ jobs:
       - name: Download Forge MDK 1.20.1
         shell: bash
         run: |
-          curl -L --fail --retry 3 \
+          curl -L --fail --retry 3 --retry-all-errors \
             -o forge-mdk.zip \
             https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.2.0/forge-1.20.1-47.2.0-mdk.zip
           mkdir mdk
@@ -34,44 +34,11 @@ jobs:
         shell: bash
         run: |
           mkdir extracted
-          unzip -q funtime-forge-mimic-v34.zip -d extracted
+          unzip -q funtime-forge-mimic-v44.zip -d extracted
           test -d extracted/src/main/java
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("extracted/src/main/java/com/pixelfrosty/funtime/FunTimeRenderer.java")
-          s = p.read_text()
-          s = s.replace(
-              "float a = climbStroke(cycle), b = climbStroke(cycle + 0.5F);",
-              "float climbA = climbStroke(cycle), climbB = climbStroke(cycle + 0.5F);"
-          )
-          s = s.replace(
-              "float up = i == 0 ? a : b, lift = i == 0 ? liftA : liftB;",
-              "float up = i == 0 ? climbA : climbB, lift = i == 0 ? liftA : liftB;"
-          )
-          s = s.replace(
-              "thighL = Mth.lerp(c, thighL, -20.0F - 75.0F * b);",
-              "thighL = Mth.lerp(c, thighL, -20.0F - 75.0F * climbB);"
-          )
-          s = s.replace(
-              "thighR = Mth.lerp(c, thighR, -20.0F - 75.0F * a);",
-              "thighR = Mth.lerp(c, thighR, -20.0F - 75.0F * climbA);"
-          )
-          s = s.replace(
-              "kneeL = Mth.lerp(c, kneeL, 20.0F + 95.0F * b + 20.0F * liftB);",
-              "kneeL = Mth.lerp(c, kneeL, 20.0F + 95.0F * climbB + 20.0F * liftB);"
-          )
-          s = s.replace(
-              "kneeR = Mth.lerp(c, kneeR, 20.0F + 95.0F * a + 20.0F * liftA);",
-              "kneeR = Mth.lerp(c, kneeR, 20.0F + 95.0F * climbA + 20.0F * liftA);"
-          )
-          if "float climbA = climbStroke(cycle)" not in s:
-              raise SystemExit("Expected climb animation declarations were not found.")
-          p.write_text(s)
-          print("Fixed climb animation variable references in FunTimeRenderer.java")
-          PY
           rm -rf mdk/src
           cp -a extracted/src mdk/src
-          echo "Mod source files copied into Forge MDK."
+          echo "Funtime Animatron v44 sources copied into Forge MDK."
           test -f mdk/build.gradle
 
       - name: Build mod
@@ -79,12 +46,12 @@ jobs:
         run: |
           cd mdk
           chmod +x ./gradlew
-          ./gradlew --no-daemon build
+          ./gradlew --no-daemon --refresh-dependencies build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Funtime-Animatron-JAR
+          name: Funtime-Animatron-v44-JAR
           path: |
             mdk/build/libs/*.jar
             !mdk/build/libs/*-sources.jar
