@@ -21,50 +21,40 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.8'
-
-      - name: Extract mod project
+      - name: Download Forge MDK 1.20.1
         shell: bash
         run: |
-          mkdir -p extracted
-          archive="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
-          if [ -z "$archive" ]; then
-            echo "No project ZIP found in repository root."
-            exit 1
-          fi
-          unzip -q "$archive" -d extracted
-          project_dir="$(dirname "$(find extracted -type f \( -name gradlew -o -name build.gradle -o -name build.gradle.kts \) -print -quit)")"
-          if [ -z "$project_dir" ] || [ "$project_dir" = "extracted" ]; then
-            project_dir="extracted"
-          fi
-          echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
-          echo "Project directory: $project_dir"
-          find "$project_dir" -maxdepth 2 -type f \( -name 'settings.gradle*' -o -name 'build.gradle*' -o -name 'gradlew' \) -print
+          curl -L --fail --retry 3 \
+            -o forge-mdk.zip \
+            https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.2.0/forge-1.20.1-47.2.0-mdk.zip
+          mkdir mdk
+          unzip -q forge-mdk.zip -d mdk
+
+      - name: Extract mod sources
+        shell: bash
+        run: |
+          mkdir extracted
+          unzip -q funtime-forge-mimic-v27.zip -d extracted
+          test -d extracted/src/main/java
+          rm -rf mdk/src
+          cp -a extracted/src mdk/src
+          echo "Mod source files copied into Forge MDK."
+          test -f mdk/build.gradle
 
       - name: Build mod
         shell: bash
         run: |
-          cd "$PROJECT_DIR"
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew --no-daemon build
-          elif [ -f ./build.gradle ] || [ -f ./build.gradle.kts ]; then
-            gradle --no-daemon build
-          else
-            echo "Could not find a Gradle build file."
-            exit 1
-          fi
+          cd mdk
+          chmod +x ./gradlew
+          ./gradlew --no-daemon build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: Funtime-Animatron-JAR
           path: |
-            extracted/**/build/libs/*.jar
-            !extracted/**/build/libs/*-sources.jar
-            !extracted/**/build/libs/*-javadoc.jar
+            mdk/build/libs/*.jar
+            !mdk/build/libs/*-sources.jar
+            !mdk/build/libs/*-javadoc.jar
           if-no-files-found: error
           retention-days: 14
