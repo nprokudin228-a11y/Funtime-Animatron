@@ -36,6 +36,23 @@ jobs:
           mkdir extracted
           unzip -q funtime-forge-mimic-v34.zip -d extracted
           test -d extracted/src/main/java
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/src/main/java/com/pixelfrosty/funtime/FunTimeRenderer.java")
+          s = p.read_text()
+          s = s.replace(
+              "float a = climbStroke(cycle), b = climbStroke(cycle + 0.5F);",
+              "float climbA = climbStroke(cycle), climbB = climbStroke(cycle + 0.5F);"
+          )
+          s = s.replace(
+              "float up = i == 0 ? a : b, lift = i == 0 ? liftA : liftB;",
+              "float up = i == 0 ? climbA : climbB, lift = i == 0 ? liftA : liftB;"
+          )
+          if "float climbA = climbStroke(cycle)" not in s:
+              raise SystemExit("Expected climb animation declarations were not found.")
+          p.write_text(s)
+          print("Fixed duplicate local variable names in FunTimeRenderer.java")
+          PY
           rm -rf mdk/src
           cp -a extracted/src mdk/src
           echo "Mod source files copied into Forge MDK."
